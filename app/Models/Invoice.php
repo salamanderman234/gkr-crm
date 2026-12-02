@@ -6,8 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Invoice extends Model
-{
+class Invoice extends Model {
     protected $fillable = [
         'invoice_number',
         'order_id',
@@ -41,33 +40,27 @@ class Invoice extends Model
         'bank_info_snapshot' => 'array',
     ];
 
-    public function order(): BelongsTo
-    {
+    public function order(): BelongsTo {
         return $this->belongsTo(Order::class);
     }
 
-    public function createdBy(): BelongsTo
-    {
+    public function createdBy(): BelongsTo {
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    public function items(): HasMany
-    {
+    public function items(): HasMany {
         return $this->hasMany(InvoiceItem::class)->orderBy('sort_order');
     }
 
-    public function revisions(): HasMany
-    {
+    public function revisions(): HasMany {
         return $this->hasMany(InvoiceRevision::class)->orderByDesc('version');
     }
 
-    public function payments(): HasMany
-    {
+    public function payments(): HasMany {
         return $this->hasMany(InvoicePayment::class)->orderByDesc('payment_date');
     }
 
-    public function paymentStatusLabel(): string
-    {
+    public function paymentStatusLabel(): string {
         return match ($this->payment_status) {
             'draft' => 'Draft',
             'sent' => 'Sent',

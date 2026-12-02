@@ -6,8 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Customer extends Model
-{
+class Customer extends Model {
     protected $fillable = [
         'name',
         'company_brand',
@@ -20,18 +19,15 @@ class Customer extends Model
         'created_by',
     ];
 
-    public function createdBy(): BelongsTo
-    {
+    public function createdBy(): BelongsTo {
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    public function orders(): HasMany
-    {
+    public function orders(): HasMany {
         return $this->hasMany(Order::class)->orderByDesc('order_date')->orderByDesc('id');
     }
 
-    public function crmInteractions(): HasMany
-    {
+    public function crmInteractions(): HasMany {
         return $this->hasMany(CrmInteraction::class)->orderByDesc('created_at');
     }
 }

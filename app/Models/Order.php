@@ -7,8 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-class Order extends Model
-{
+class Order extends Model {
     protected $fillable = [
         'order_number',
         'order_date',
@@ -26,48 +25,39 @@ class Order extends Model
         'target_date' => 'date',
     ];
 
-    public function customer(): BelongsTo
-    {
+    public function customer(): BelongsTo {
         return $this->belongsTo(Customer::class);
     }
 
-    public function category(): BelongsTo
-    {
+    public function category(): BelongsTo {
         return $this->belongsTo(Category::class);
     }
 
-    public function createdBy(): BelongsTo
-    {
+    public function createdBy(): BelongsTo {
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    public function items(): HasMany
-    {
+    public function items(): HasMany {
         return $this->hasMany(OrderItem::class)->orderBy('id');
     }
 
-    public function attachments(): HasMany
-    {
+    public function attachments(): HasMany {
         return $this->hasMany(Attachment::class)->orderByDesc('created_at');
     }
 
-    public function statusLogs(): HasMany
-    {
+    public function statusLogs(): HasMany {
         return $this->hasMany(ItemStatusLog::class)->orderByDesc('created_at');
     }
 
-    public function invoice(): HasOne
-    {
+    public function invoice(): HasOne {
         return $this->hasOne(Invoice::class);
     }
 
-    public function crmInteractions(): HasMany
-    {
+    public function crmInteractions(): HasMany {
         return $this->hasMany(CrmInteraction::class)->orderByDesc('created_at');
     }
 
-    public function progressSummary(): string
-    {
+    public function progressSummary(): string {
         $items = $this->items;
         if ($items->isEmpty()) {
             return $this->overallStatusLabel();
@@ -84,8 +74,7 @@ class Order extends Model
         return implode('; ', $parts) . ' — ' . $this->overallStatusLabel();
     }
 
-    public function overallStatusLabel(): string
-    {
+    public function overallStatusLabel(): string {
         return match ($this->overall_status) {
             'selesai' => 'Selesai',
             'dibatalkan' => 'Dibatalkan',

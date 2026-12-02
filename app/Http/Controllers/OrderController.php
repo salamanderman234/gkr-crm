@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreOrderRequest;
+use App\Http\Requests\UpdateOrderRequest;
 use App\Models\Attachment;
 use App\Models\Category;
 use App\Models\Customer;
@@ -17,10 +19,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
-class OrderController extends Controller
-{
-    public function index(Request $request)
-    {
+class OrderController extends Controller {
+    public function index(Request $request) {
         $q = trim((string) $request->get('q', ''));
         $perPage = in_array((int) $request->get('per_page', 10), [10, 25, 50], true)
             ? (int) $request->get('per_page', 10)
@@ -46,8 +46,7 @@ class OrderController extends Controller
         return view('orders.index', compact('orders', 'q', 'perPage'));
     }
 
-    public function monitoring(Request $request)
-    {
+    public function monitoring(Request $request) {
         $q = trim((string) $request->get('q', ''));
         $categoryId = $request->get('category_id');
         $divisionId = $request->get('division_id');
@@ -96,8 +95,7 @@ class OrderController extends Controller
         ));
     }
 
-    public function create(Request $request)
-    {
+    public function create(Request $request) {
         $customers = Customer::orderBy('name')->get();
         $categories = Category::where('is_active', true)->orderBy('id')->get();
         $divisions = Division::where('is_active', true)->orderBy('id')->get();
@@ -106,32 +104,8 @@ class OrderController extends Controller
         return view('orders.create', compact('customers', 'categories', 'divisions', 'selectedCustomerId'));
     }
 
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'customer_mode' => ['required', 'in:existing,new'],
-            'customer_id' => ['nullable', 'required_if:customer_mode,existing', 'exists:customers,id'],
-            'new_customer.name' => ['nullable', 'required_if:customer_mode,new', 'string', 'max:150'],
-            'new_customer.whatsapp_number' => ['nullable', 'required_if:customer_mode,new', 'string', 'max:30'],
-            'new_customer.company_brand' => ['nullable', 'string', 'max:150'],
-            'new_customer.email' => ['nullable', 'email', 'max:150'],
-            'new_customer.address' => ['nullable', 'string'],
-            'order_date' => ['required', 'date'],
-            'category_id' => ['required', 'exists:categories,id'],
-            'title' => ['required', 'string', 'max:200'],
-            'target_date' => ['nullable', 'date'],
-            'notes' => ['nullable', 'string'],
-            'order_attachments.*' => ['nullable', 'file', 'max:10240', 'mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,csv,txt'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.item_name' => ['required', 'string', 'max:200'],
-            'items.*.category_id' => ['nullable', 'exists:categories,id'],
-            'items.*.quantity' => ['required', 'numeric', 'gt:0'],
-            'items.*.unit' => ['required', 'string', 'max:50'],
-            'items.*.division_id' => ['required', 'exists:divisions,id'],
-            'items.*.target_date' => ['nullable', 'date'],
-            'items.*.notes' => ['nullable', 'string'],
-            'items.*.attachment' => ['nullable', 'file', 'max:10240', 'mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,csv,txt'],
-        ]);
+    public function store(StoreOrderRequest $request) {
+        $validated = $request->validated();
 
         if ($validated['customer_mode'] === 'new') {
             $wa = CrmService::normalizeWhatsAppNumber($validated['new_customer']['whatsapp_number'] ?? '');
@@ -259,8 +233,7 @@ class OrderController extends Controller
         return redirect()->route('orders.index')->with('success', "Order {$order->order_number} berhasil disimpan dengan " . count($validated['items']) . ' item.');
     }
 
-    public function show(Order $order)
-    {
+    public function show(Order $order) {
         $order->load([
             'customer',
             'category',
@@ -274,8 +247,7 @@ class OrderController extends Controller
         return view('orders.show', compact('order'));
     }
 
-    public function edit(Order $order)
-    {
+    public function edit(Order $order) {
         $order->load(['customer', 'items.division', 'items.status', 'items.category', 'attachments']);
         $customers = Customer::orderBy('name')->get();
         $categories = Category::where('is_active', true)->orderBy('id')->get();
@@ -284,25 +256,8 @@ class OrderController extends Controller
         return view('orders.edit', compact('order', 'customers', 'categories', 'divisions'));
     }
 
-    public function update(Request $request, Order $order)
-    {
-        $validated = $request->validate([
-            'customer_id' => ['required', 'exists:customers,id'],
-            'order_date' => ['required', 'date'],
-            'category_id' => ['required', 'exists:categories,id'],
-            'title' => ['required', 'string', 'max:200'],
-            'target_date' => ['nullable', 'date'],
-            'notes' => ['nullable', 'string'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.id' => ['nullable', 'exists:order_items,id'],
-            'items.*.item_name' => ['required', 'string', 'max:200'],
-            'items.*.category_id' => ['nullable', 'exists:categories,id'],
-            'items.*.quantity' => ['required', 'numeric', 'gt:0'],
-            'items.*.unit' => ['required', 'string', 'max:50'],
-            'items.*.division_id' => ['required', 'exists:divisions,id'],
-            'items.*.target_date' => ['nullable', 'date'],
-            'items.*.notes' => ['nullable', 'string'],
-        ]);
+    public function update(UpdateOrderRequest $request, Order $order) {
+        $validated = $request->validated();
 
         $defaultStatus = ItemStatus::where('code', 'menunggu_pengerjaan')->first()
             ?? ItemStatus::where('is_active', true)->orderBy('sort_order')->firstOrFail();
@@ -373,8 +328,7 @@ class OrderController extends Controller
         return redirect()->route('orders.index')->with('success', "Order {$order->order_number} berhasil diperbarui.");
     }
 
-    public function destroy(Order $order)
-    {
+    public function destroy(Order $order) {
         if ($order->invoice()->exists()) {
             return back()->withErrors(['order' => 'Order tidak dapat dihapus karena sudah memiliki invoice.']);
         }
@@ -384,8 +338,7 @@ class OrderController extends Controller
         return redirect()->route('orders.index')->with('success', "Order {$order->order_number} berhasil dihapus.");
     }
 
-    public function downloadAttachment(Attachment $attachment)
-    {
+    public function downloadAttachment(Attachment $attachment) {
         if (!Storage::disk('local')->exists($attachment->storage_path)) {
             abort(404, 'File tidak ditemukan di penyimpanan.');
         }

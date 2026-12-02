@@ -5,8 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class InvoiceItem extends Model
-{
+class InvoiceItem extends Model {
     public $timestamps = false;
 
     protected $fillable = [
@@ -26,13 +25,11 @@ class InvoiceItem extends Model
         'line_total' => 'float',
     ];
 
-    public function invoice(): BelongsTo
-    {
+    public function invoice(): BelongsTo {
         return $this->belongsTo(Invoice::class);
     }
 
-    public function orderItem(): BelongsTo
-    {
+    public function orderItem(): BelongsTo {
         return $this->belongsTo(OrderItem::class);
     }
 }

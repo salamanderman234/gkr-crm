@@ -5,8 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class InvoicePayment extends Model
-{
+class InvoicePayment extends Model {
     public $timestamps = false;
 
     protected $fillable = [
@@ -26,13 +25,11 @@ class InvoicePayment extends Model
         'created_at' => 'datetime',
     ];
 
-    public function invoice(): BelongsTo
-    {
+    public function invoice(): BelongsTo {
         return $this->belongsTo(Invoice::class);
     }
 
-    public function recordedBy(): BelongsTo
-    {
+    public function recordedBy(): BelongsTo {
         return $this->belongsTo(User::class, 'recorded_by');
     }
 }

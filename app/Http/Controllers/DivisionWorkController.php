@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UpdateDivisionItemStatusRequest;
 use App\Models\Division;
 use App\Models\ItemStatus;
 use App\Models\ItemStatusLog;
@@ -10,10 +11,8 @@ use App\Services\CrmService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-class DivisionWorkController extends Controller
-{
-    public function index(Request $request)
-    {
+class DivisionWorkController extends Controller {
+    public function index(Request $request) {
         $user = $request->user();
         $group = trim((string) $request->get('group', 'all'));
         $q = trim((string) $request->get('q', ''));
@@ -45,8 +44,8 @@ class DivisionWorkController extends Controller
             $query->whereHas('status', fn ($s) => $s->where('is_terminal_cancelled', true));
         }
 
-        $items = $query->orderByRaw('COALESCE(target_date, "9999-12-31") asc')
-            ->orderByDesc('updated_at')
+        $items = $query->orderByDesc('updated_at')
+            ->orderByDesc('id')
             ->paginate($perPage)
             ->withQueryString();
 
@@ -55,8 +54,7 @@ class DivisionWorkController extends Controller
         return view('division-work.index', compact('items', 'divisions', 'group', 'q', 'divisionFilter', 'perPage'));
     }
 
-    public function show(Request $request, OrderItem $orderItem)
-    {
+    public function show(Request $request, OrderItem $orderItem) {
         $user = $request->user();
         if ($user->isDivision() && $orderItem->division_id !== $user->division_id) {
             abort(403, 'Akses ditolak. Anda hanya dapat melihat item milik divisi Anda sendiri.');
@@ -77,8 +75,7 @@ class DivisionWorkController extends Controller
         return view('division-work.show', compact('orderItem'));
     }
 
-    public function edit(Request $request, OrderItem $orderItem)
-    {
+    public function edit(Request $request, OrderItem $orderItem) {
         $user = $request->user();
         if ($user->isDivision() && $orderItem->division_id !== $user->division_id) {
             abort(403, 'Akses ditolak. Anda hanya dapat memperbarui status item milik divisi Anda sendiri.');
@@ -90,17 +87,9 @@ class DivisionWorkController extends Controller
         return view('division-work.edit', compact('orderItem', 'statuses'));
     }
 
-    public function updateStatus(Request $request, OrderItem $orderItem)
-    {
+    public function updateStatus(UpdateDivisionItemStatusRequest $request, OrderItem $orderItem) {
         $user = $request->user();
-        if ($user->isDivision() && $orderItem->division_id !== $user->division_id) {
-            abort(403, 'Akses ditolak. Anda hanya dapat memperbarui status item milik divisi Anda sendiri.');
-        }
-
-        $validated = $request->validate([
-            'status_id' => ['required', 'exists:item_statuses,id'],
-            'note' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $validated = $request->validated();
 
         $targetStatus = ItemStatus::where('id', $validated['status_id'])->where('is_active', true)->firstOrFail();
         $orderItem->load(['order.customer', 'division', 'status']);

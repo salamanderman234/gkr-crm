@@ -133,7 +133,6 @@
                 </div>
                 <div class="sidebar-text leading-tight overflow-hidden">
                     <div class="font-bold text-sm tracking-tight text-white truncate">Gopala Kana Rasa</div>
-                    <div class="text-[11px] text-emerald-300/80 truncate">Internal Portal</div>
                 </div>
             </a>
             <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-emerald-300 hover:bg-emerald-900 hover:text-white transition" aria-label="Tutup Menu">

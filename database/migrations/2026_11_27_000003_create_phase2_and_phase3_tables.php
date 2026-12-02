@@ -6,8 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    public function up(): void
-    {
+    public function up(): void {
         Schema::create('notifications', function (Blueprint $table) {
             $table->id();
             $table->foreignId('recipient_user_id')->constrained('users')->cascadeOnDelete();
@@ -106,8 +105,7 @@ return new class extends Migration
         });
     }
 
-    public function down(): void
-    {
+    public function down(): void {
         Schema::dropIfExists('crm_interactions');
         Schema::dropIfExists('invoice_payments');
         Schema::dropIfExists('invoice_revisions');

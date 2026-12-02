@@ -6,10 +6,8 @@ use App\Models\Customer;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
-class CustomerSeeder extends Seeder
-{
-    public function run(): void
-    {
+class CustomerSeeder extends Seeder {
+    public function run(): void {
         $admin = User::where('email', 'admin@gkr.co.id')->first() ?? User::first();
         if (!$admin) {
             return;

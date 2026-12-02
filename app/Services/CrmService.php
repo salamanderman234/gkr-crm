@@ -9,10 +9,8 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
-class CrmService
-{
-    public static function normalizeWhatsAppNumber(string $input): string
-    {
+class CrmService {
+    public static function normalizeWhatsAppNumber(string $input): string {
         $digits = preg_replace('/\D+/', '', $input) ?? '';
         if (str_starts_with($digits, '0')) {
             $digits = '62' . substr($digits, 1);
@@ -22,8 +20,7 @@ class CrmService
         return $digits;
     }
 
-    public static function generateSequenceNumber(string $prefix, ?Carbon $date = null): string
-    {
+    public static function generateSequenceNumber(string $prefix, ?Carbon $date = null): string {
         $ref = $date ?? now();
         $key = $prefix . '-' . $ref->format('Ym');
 
@@ -41,8 +38,7 @@ class CrmService
         return sprintf('%s-%04d', $key, $counter->last_value);
     }
 
-    public static function recalculateOrderStatus(int $orderId): array
-    {
+    public static function recalculateOrderStatus(int $orderId): array {
         $order = Order::with('items.status')->findOrFail($orderId);
         $previous = $order->overall_status;
         $newStatus = 'dalam_proses';
@@ -124,8 +120,7 @@ class CrmService
         }
     }
 
-    public static function renderTemplate(string $body, array $variables): string
-    {
+    public static function renderTemplate(string $body, array $variables): string {
         $result = $body;
         foreach ($variables as $key => $val) {
             $result = str_replace('[' . $key . ']', (string) $val, $result);
@@ -133,14 +128,12 @@ class CrmService
         return $result;
     }
 
-    public static function buildWhatsAppUrl(string $whatsappNumber, string $message): string
-    {
+    public static function buildWhatsAppUrl(string $whatsappNumber, string $message): string {
         $clean = self::normalizeWhatsAppNumber($whatsappNumber);
         return 'https://wa.me/' . $clean . '?text=' . rawurlencode($message);
     }
 
-    public static function formatRupiah(float|int|null $amount): string
-    {
+    public static function formatRupiah(float|int|null $amount): string {
         return 'Rp ' . number_format((float) ($amount ?? 0), 0, ',', '.');
     }
 }

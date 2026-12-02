@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreCustomerRequest;
+use App\Http\Requests\UpdateCustomerRequest;
 use App\Models\Customer;
 use App\Services\CrmService;
 use Illuminate\Http\Request;
 
-class CustomerController extends Controller
-{
-    public function index(Request $request)
-    {
+class CustomerController extends Controller {
+    public function index(Request $request) {
         $q = trim((string) $request->get('q', ''));
         $perPage = in_array((int) $request->get('per_page', 10), [10, 25, 50], true)
             ? (int) $request->get('per_page', 10)
@@ -34,21 +34,12 @@ class CustomerController extends Controller
         return view('customers.index', compact('customers', 'q', 'perPage'));
     }
 
-    public function create()
-    {
+    public function create() {
         return view('customers.create');
     }
 
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
-            'company_brand' => ['nullable', 'string', 'max:150'],
-            'whatsapp_number' => ['required', 'string', 'max:30'],
-            'email' => ['nullable', 'email', 'max:150'],
-            'address' => ['nullable', 'string'],
-            'notes' => ['nullable', 'string'],
-        ]);
+    public function store(StoreCustomerRequest $request) {
+        $validated = $request->validated();
 
         $normalizedWa = CrmService::normalizeWhatsAppNumber($validated['whatsapp_number']);
         if (strlen($normalizedWa) < 9) {
@@ -75,26 +66,16 @@ class CustomerController extends Controller
         return redirect()->route('customers.index')->with('success', 'Data pelanggan berhasil disimpan.');
     }
 
-    public function show(Customer $customer)
-    {
+    public function show(Customer $customer) {
         return view('customers.show', compact('customer'));
     }
 
-    public function edit(Customer $customer)
-    {
+    public function edit(Customer $customer) {
         return view('customers.edit', compact('customer'));
     }
 
-    public function update(Request $request, Customer $customer)
-    {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
-            'company_brand' => ['nullable', 'string', 'max:150'],
-            'whatsapp_number' => ['required', 'string', 'max:30'],
-            'email' => ['nullable', 'email', 'max:150'],
-            'address' => ['nullable', 'string'],
-            'notes' => ['nullable', 'string'],
-        ]);
+    public function update(UpdateCustomerRequest $request, Customer $customer) {
+        $validated = $request->validated();
 
         $normalizedWa = CrmService::normalizeWhatsAppNumber($validated['whatsapp_number']);
         if (strlen($normalizedWa) < 9) {
@@ -122,8 +103,7 @@ class CustomerController extends Controller
         return redirect()->route('customers.index')->with('success', 'Data pelanggan berhasil diperbarui.');
     }
 
-    public function destroy(Customer $customer)
-    {
+    public function destroy(Customer $customer) {
         if ($customer->orders()->exists()) {
             return back()->withErrors(['customer' => 'Pelanggan tidak dapat dihapus karena sudah memiliki riwayat order.']);
         }

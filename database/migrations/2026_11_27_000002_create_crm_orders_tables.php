@@ -6,8 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    public function up(): void
-    {
+    public function up(): void {
         Schema::create('customers', function (Blueprint $table) {
             $table->id();
             $table->string('name', 150);
@@ -115,8 +114,7 @@ return new class extends Migration
         });
     }
 
-    public function down(): void
-    {
+    public function down(): void {
         Schema::dropIfExists('sequence_counters');
         Schema::dropIfExists('system_settings');
         Schema::dropIfExists('item_status_logs');

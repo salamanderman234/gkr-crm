@@ -5,8 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class ItemStatus extends Model
-{
+class ItemStatus extends Model {
     public $timestamps = false;
 
     protected $fillable = [
@@ -25,8 +24,7 @@ class ItemStatus extends Model
         'is_active' => 'boolean',
     ];
 
-    public function division(): BelongsTo
-    {
+    public function division(): BelongsTo {
         return $this->belongsTo(Division::class);
     }
 }

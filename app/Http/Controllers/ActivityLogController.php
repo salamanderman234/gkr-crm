@@ -5,10 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\ItemStatusLog;
 use Illuminate\Http\Request;
 
-class ActivityLogController extends Controller
-{
-    public function index(Request $request)
-    {
+class ActivityLogController extends Controller {
+    public function index(Request $request) {
         $user = $request->user();
         $q = trim((string) $request->get('q', ''));
         $perPage = in_array((int) $request->get('per_page', 10), [10, 25, 50], true)

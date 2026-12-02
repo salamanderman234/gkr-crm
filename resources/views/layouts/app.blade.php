@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', 'PT Gopala Kana Rasa')</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', 'Source Sans 3', sans-serif;
+            background-color: #f4f6f9;
+        }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+
+        /* AdminLTE v4 Sidebar Collapse on Desktop */
+        @media (min-width: 1024px) {
+            body.sidebar-collapse #sidebar {
+                width: 4.5rem;
+            }
+            body.sidebar-collapse #main-wrapper {
+                padding-left: 4.5rem;
+            }
+            body.sidebar-collapse #sidebar .sidebar-text,
+            body.sidebar-collapse #sidebar .sidebar-header,
+            body.sidebar-collapse #sidebar .sidebar-badge,
+            body.sidebar-collapse #sidebar .sidebar-user-info {
+                display: none;
+            }
+            body.sidebar-collapse #sidebar .nav-link-item {
+                justify-content: center;
+                padding-left: 0;
+                padding-right: 0;
+            }
+            body.sidebar-collapse #sidebar .brand-link {
+                justify-content: center;
+                padding-left: 0;
+                padding-right: 0;
+            }
+        }
+
+        .sidebar-scroll::-webkit-scrollbar { width: 5px; }
+        .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+        .sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(167, 243, 208, 0.2); border-radius: 9999px; }
+
+        @media print {
+            .no-print { display: none !important; }
+            #main-wrapper { padding-left: 0 !important; }
+            body { background: #fff !important; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+@php
+    $authUser = auth()->user();
+
+    $initials = collect(explode(' ', $authUser->full_name ?? 'U'))
+        ->filter()
+        ->take(2)
+        ->map(fn ($w) => strtoupper(mb_substr($w, 0, 1)))
+        ->implode('');
+
+    $breadcrumbs = match (true) {
+        request()->routeIs('dashboard') => [
+            ['label' => 'Dashboard', 'url' => null],
+        ],
+        request()->routeIs('customers.create') => [
+            ['label' => 'Data Pelanggan', 'url' => route('customers.index')],
+            ['label' => 'Tambah', 'url' => null],
+        ],
+        request()->routeIs('customers.edit') => [
+            ['label' => 'Data Pelanggan', 'url' => route('customers.index')],
+            ['label' => 'Edit', 'url' => null],
+        ],
+        request()->routeIs('customers.show') => [
+            ['label' => 'Data Pelanggan', 'url' => route('customers.index')],
+            ['label' => 'Detail', 'url' => null],
+        ],
+        request()->routeIs('customers.*') => [
+            ['label' => 'Data Pelanggan', 'url' => null],
+        ],
+        request()->routeIs('orders.create') => [
+            ['label' => 'Order Masuk', 'url' => route('orders.index')],
+            ['label' => 'Tambah', 'url' => null],
+        ],
+        request()->routeIs('orders.edit') => [
+            ['label' => 'Order Masuk', 'url' => route('orders.index')],
+            ['label' => 'Edit', 'url' => null],
+        ],
+        request()->routeIs('orders.show') => [
+            ['label' => 'Order Masuk', 'url' => route('orders.index')],
+            ['label' => 'Detail', 'url' => null],
+        ],
+        request()->routeIs('orders.*') => [
+            ['label' => 'Order Masuk', 'url' => null],
+        ],
+        default => [
+            ['label' => 'Halaman', 'url' => null],
+        ],
+    };
+@endphp
+
+<div class="min-h-screen flex">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 z-30 bg-slate-900/50 hidden lg:hidden no-print"></div>
+
+    <!-- AdminLTE v4 Fixed Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 h-screen w-[250px] bg-emerald-950 text-emerald-100 flex flex-col overflow-hidden shadow-xl transition-all duration-200 transform -translate-x-full lg:translate-x-0 shrink-0 no-print">
+        <!-- Brand Logo (Fixed Top) -->
+        <div class="h-14 shrink-0 px-4 flex items-center justify-between border-b border-emerald-900/80">
+            <a href="{{ route('dashboard') }}" class="brand-link flex-1 flex items-center gap-3 hover:opacity-90 transition min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-bold text-sm shadow shrink-0">
+                    G
+                </div>
+                <div class="sidebar-text leading-tight overflow-hidden">
+                    <div class="font-bold text-sm tracking-tight text-white truncate">Gopala Kana Rasa</div>
+                    <div class="text-[11px] text-emerald-300/80 truncate">Internal Portal</div>
+                </div>
+            </a>
+            <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-emerald-300 hover:bg-emerald-900 hover:text-white transition" aria-label="Tutup Menu">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Sidebar Navigation (Only Scrollable Container) -->
+        <nav class="flex-1 min-h-0 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-4 text-[13px]">
+            <div class="space-y-1">
+                <div class="sidebar-header px-3 pt-1 pb-1 text-[10px] font-bold tracking-wider uppercase text-emerald-400/70">
+                    UTAMA
+                </div>
+                @php $active = request()->routeIs('dashboard'); @endphp
+                <a href="{{ route('dashboard') }}"
+                   title="Dashboard"
+                   class="nav-link-item flex items-center justify-between px-3 py-2 rounded-lg font-medium transition {{ $active ? 'bg-emerald-700 text-white shadow-sm' : 'text-emerald-100/80 hover:bg-emerald-900/70 hover:text-white' }}">
+                    <span class="flex items-center gap-3 min-w-0">
+                        <svg class="w-[18px] h-[18px] shrink-0 {{ $active ? 'text-white' : 'text-emerald-300/80' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                        </svg>
+                        <span class="sidebar-text truncate">Dashboard</span>
+                    </span>
+                </a>
+                @if(in_array($authUser->role?->code, ['admin', 'management']))
+                    @php $custActive = request()->routeIs('customers.*'); @endphp
+                    <a href="{{ route('customers.index') }}"
+                       title="Data Pelanggan"
+                       class="nav-link-item flex items-center justify-between px-3 py-2 rounded-lg font-medium transition {{ $custActive ? 'bg-emerald-700 text-white shadow-sm' : 'text-emerald-100/80 hover:bg-emerald-900/70 hover:text-white' }}">
+                        <span class="flex items-center gap-3 min-w-0">
+                            <svg class="w-[18px] h-[18px] shrink-0 {{ $custActive ? 'text-white' : 'text-emerald-300/80' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <span class="sidebar-text truncate">Data Pelanggan</span>
+                        </span>
+                    </a>
+                    @php $orderActive = request()->routeIs('orders.*'); @endphp
+                    <a href="{{ route('orders.index') }}"
+                       title="Order Masuk"
+                       class="nav-link-item flex items-center justify-between px-3 py-2 rounded-lg font-medium transition {{ $orderActive ? 'bg-emerald-700 text-white shadow-sm' : 'text-emerald-100/80 hover:bg-emerald-900/70 hover:text-white' }}">
+                        <span class="flex items-center gap-3 min-w-0">
+                            <svg class="w-[18px] h-[18px] shrink-0 {{ $orderActive ? 'text-white' : 'text-emerald-300/80' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                            </svg>
+                            <span class="sidebar-text truncate">Order Masuk</span>
+                        </span>
+                    </a>
+                @endif
+            </div>
+        </nav>
+
+        <!-- Sidebar Footer User Badge (Fixed Bottom) -->
+        <div class="p-3 shrink-0 border-t border-emerald-900/80 bg-emerald-950/80">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-emerald-700 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                    {{ $initials }}
+                </div>
+                <div class="sidebar-user-info min-w-0 flex-1 leading-tight">
+                    <div class="text-xs font-semibold text-white truncate">{{ $authUser->full_name }}</div>
+                    <div class="text-[11px] text-emerald-300/80 truncate">{{ $authUser->division?->name ?? $authUser->role?->name }}</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div id="main-wrapper" class="flex-1 flex flex-col min-w-0 min-h-screen overflow-x-hidden lg:pl-[250px] transition-all duration-200">
+        <!-- AdminLTE v4 Top Navbar -->
+        <header class="sticky top-0 z-20 h-14 bg-white border-b border-slate-200/90 shadow-[0_1px_2px_rgba(0,0,0,0.03)] px-3 lg:px-5 flex items-center justify-between no-print">
+            <!-- Left Navbar Links -->
+            <div class="flex items-center gap-2 sm:gap-4">
+                <button onclick="toggleSidebar()" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition" title="Toggle Sidebar">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Right Navbar Links -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <!-- User Menu Dropdown -->
+                <div class="relative">
+                    <button onclick="toggleDropdown('user-dropdown')" class="flex items-center gap-2 pl-2 pr-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition">
+                        <span class="w-7 h-7 rounded-full bg-emerald-800 text-white text-xs font-bold flex items-center justify-center">
+                            {{ $initials }}
+                        </span>
+                        <span class="hidden md:inline-block text-xs font-semibold text-slate-700 max-w-[140px] truncate">{{ $authUser->full_name }}</span>
+                        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+
+                    <div id="user-dropdown" class="dropdown-menu hidden absolute right-0 mt-2 w-60 rounded-lg bg-white shadow-lg border border-slate-200 py-1.5 z-50">
+                        <div class="px-4 py-2.5 border-b border-slate-100">
+                            <div class="text-xs font-semibold text-slate-900 truncate">{{ $authUser->full_name }}</div>
+                            <div class="text-[11px] text-slate-500 truncate">{{ $authUser->email }}</div>
+                            <span class="inline-block mt-1.5 px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-semibold">
+                                {{ $authUser->division?->name ?? $authUser->role?->name }}
+                            </span>
+                        </div>
+                        <div class="pt-1">
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="w-full flex items-center gap-2 px-4 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 transition">
+                                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                    </svg>
+                                    <span>Keluar</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- AdminLTE v4 Content Header (Breadcrumb Bar) -->
+        <div class="px-4 lg:px-6 pt-4 pb-1 flex flex-wrap items-center justify-between gap-2 no-print">
+            <div class="text-xs font-medium text-slate-500 flex items-center gap-1.5">
+                <a href="{{ route('dashboard') }}" class="text-emerald-700 hover:underline">Home</a>
+                @foreach($breadcrumbs as $crumb)
+                    <span>/</span>
+                    @if($crumb['url'])
+                        <a href="{{ $crumb['url'] }}" class="text-emerald-700 hover:underline">{{ $crumb['label'] }}</a>
+                    @else
+                        <span class="text-slate-700 font-semibold">{{ $crumb['label'] }}</span>
+                    @endif
+                @endforeach
+            </div>
+        </div>
+
+        <!-- Main App Content -->
+        <main class="flex-1 px-4 lg:px-6 py-4 max-w-[1600px] w-full mx-auto">
+            @if(session('success'))
+                <div class="mb-4 bg-emerald-50 border-l-4 border-emerald-600 border-y border-r border-emerald-200 px-4 py-3 text-xs font-medium text-emerald-900 shadow-sm no-print">
+                    {{ session('success') }}
+                </div>
+            @endif
+            @if(session('info'))
+                <div class="mb-4 bg-sky-50 border-l-4 border-sky-600 border-y border-r border-sky-200 px-4 py-3 text-xs font-medium text-sky-900 shadow-sm no-print">
+                    {{ session('info') }}
+                </div>
+            @endif
+            @if($errors->any())
+                <div class="mb-4 bg-rose-50 border-l-4 border-rose-600 border-y border-r border-rose-200 px-4 py-3 text-xs font-medium text-rose-800 shadow-sm no-print">
+                    <ul class="list-disc list-inside space-y-0.5">
+                        @foreach($errors->all() as $err)
+                            <li>{{ $err }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            @yield('content')
+        </main>
+
+        <!-- AdminLTE v4 Footer -->
+        <footer class="mt-auto bg-white border-t border-slate-200 px-4 lg:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-1 text-center sm:text-left text-xs text-slate-500 no-print">
+            <div>
+                <strong>Copyright &copy; {{ date('Y') }} <span class="text-emerald-800">PT Gopala Kana Rasa</span>.</strong> All rights reserved.
+            </div>
+            <div class="text-slate-400">CRM &amp; Order Management v1.0</div>
+        </footer>
+    </div>
+</div>
+
+<script>
+    function toggleSidebar() {
+        if (window.innerWidth >= 1024) {
+            document.body.classList.toggle('sidebar-collapse');
+            try {
+                localStorage.setItem('gkr_sidebar_collapsed', document.body.classList.contains('sidebar-collapse') ? '1' : '0');
+            } catch (e) {}
+        } else {
+            toggleMobileSidebar();
+        }
+    }
+
+    function toggleMobileSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        sidebar.classList.toggle('-translate-x-full');
+        backdrop.classList.toggle('hidden');
+    }
+
+    function toggleDropdown(id) {
+        document.querySelectorAll('.dropdown-menu').forEach(el => {
+            if (el.id !== id) el.classList.add('hidden');
+        });
+        document.getElementById(id).classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.relative')) {
+            document.querySelectorAll('.dropdown-menu').forEach(el => el.classList.add('hidden'));
+        }
+    });
+
+    function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen?.();
+        } else {
+            document.exitFullscreen?.();
+        }
+    }
+
+    try {
+        if (window.innerWidth >= 1024 && localStorage.getItem('gkr_sidebar_collapsed') === '1') {
+            document.body.classList.add('sidebar-collapse');
+        }
+    } catch (e) {}
+</script>
+@stack('scripts')
+</body>
+</html>

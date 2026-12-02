@@ -90,11 +90,28 @@
             ['label' => 'Edit', 'url' => null],
         ],
         request()->routeIs('orders.show') => [
-            ['label' => 'Order Masuk', 'url' => route('orders.index')],
+            ['label' => 'Monitoring Order', 'url' => route('monitoring.index')],
             ['label' => 'Detail', 'url' => null],
         ],
         request()->routeIs('orders.*') => [
             ['label' => 'Order Masuk', 'url' => null],
+        ],
+        request()->routeIs('monitoring.*') => [
+            ['label' => 'Monitoring Order', 'url' => null],
+        ],
+        request()->routeIs('division-work.show') => [
+            ['label' => 'Pekerjaan Divisi', 'url' => route('division-work.index')],
+            ['label' => 'Detail', 'url' => null],
+        ],
+        request()->routeIs('division-work.edit') => [
+            ['label' => 'Pekerjaan Divisi', 'url' => route('division-work.index')],
+            ['label' => 'Update Status', 'url' => null],
+        ],
+        request()->routeIs('division-work.*') => [
+            ['label' => 'Pekerjaan Divisi', 'url' => null],
+        ],
+        request()->routeIs('activity-logs.*') => [
+            ['label' => 'Riwayat Aktivitas', 'url' => null],
         ],
         default => [
             ['label' => 'Halaman', 'url' => null],
@@ -155,7 +172,7 @@
                             <span class="sidebar-text truncate">Data Pelanggan</span>
                         </span>
                     </a>
-                    @php $orderActive = request()->routeIs('orders.*'); @endphp
+                    @php $orderActive = request()->routeIs('orders.*') && !request()->routeIs('orders.show'); @endphp
                     <a href="{{ route('orders.index') }}"
                        title="Order Masuk"
                        class="nav-link-item flex items-center justify-between px-3 py-2 rounded-lg font-medium transition {{ $orderActive ? 'bg-emerald-700 text-white shadow-sm' : 'text-emerald-100/80 hover:bg-emerald-900/70 hover:text-white' }}">
@@ -166,7 +183,40 @@
                             <span class="sidebar-text truncate">Order Masuk</span>
                         </span>
                     </a>
+                    @php $monActive = request()->routeIs('monitoring.*') || request()->routeIs('orders.show'); @endphp
+                    <a href="{{ route('monitoring.index') }}"
+                       title="Monitoring Order"
+                       class="nav-link-item flex items-center justify-between px-3 py-2 rounded-lg font-medium transition {{ $monActive ? 'bg-emerald-700 text-white shadow-sm' : 'text-emerald-100/80 hover:bg-emerald-900/70 hover:text-white' }}">
+                        <span class="flex items-center gap-3 min-w-0">
+                            <svg class="w-[18px] h-[18px] shrink-0 {{ $monActive ? 'text-white' : 'text-emerald-300/80' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                            </svg>
+                            <span class="sidebar-text truncate">Monitoring Order</span>
+                        </span>
+                    </a>
                 @endif
+                @php $divWorkActive = request()->routeIs('division-work.*'); @endphp
+                <a href="{{ route('division-work.index') }}"
+                   title="Pekerjaan Divisi"
+                   class="nav-link-item flex items-center justify-between px-3 py-2 rounded-lg font-medium transition {{ $divWorkActive ? 'bg-emerald-700 text-white shadow-sm' : 'text-emerald-100/80 hover:bg-emerald-900/70 hover:text-white' }}">
+                    <span class="flex items-center gap-3 min-w-0">
+                        <svg class="w-[18px] h-[18px] shrink-0 {{ $divWorkActive ? 'text-white' : 'text-emerald-300/80' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                        <span class="sidebar-text truncate">Pekerjaan Divisi</span>
+                    </span>
+                </a>
+                @php $logActive = request()->routeIs('activity-logs.*'); @endphp
+                <a href="{{ route('activity-logs.index') }}"
+                   title="Riwayat Aktivitas"
+                   class="nav-link-item flex items-center justify-between px-3 py-2 rounded-lg font-medium transition {{ $logActive ? 'bg-emerald-700 text-white shadow-sm' : 'text-emerald-100/80 hover:bg-emerald-900/70 hover:text-white' }}">
+                    <span class="flex items-center gap-3 min-w-0">
+                        <svg class="w-[18px] h-[18px] shrink-0 {{ $logActive ? 'text-white' : 'text-emerald-300/80' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span class="sidebar-text truncate">Riwayat Aktivitas</span>
+                    </span>
+                </a>
             </div>
         </nav>
 

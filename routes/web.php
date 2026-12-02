@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DivisionWorkController;
 use App\Http\Controllers\OrderController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,9 +33,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/customers/{customer}', [CustomerController::class, 'show'])->name('customers.show');
     });
 
-    // Order Masuk
+    // Order Masuk & Monitoring Order
     Route::middleware('role:admin,management')->group(function () {
         Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+        Route::get('/monitoring-order', [OrderController::class, 'monitoring'])->name('monitoring.index');
         Route::get('/attachments/{attachment}/download', [OrderController::class, 'downloadAttachment'])->name('attachments.download');
     });
 
@@ -48,4 +51,15 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin,management')->group(function () {
         Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     });
+
+    // Pekerjaan Divisi
+    Route::get('/division-work', [DivisionWorkController::class, 'index'])->name('division-work.index');
+    Route::get('/division-work/{orderItem}', [DivisionWorkController::class, 'show'])->name('division-work.show');
+    Route::middleware('role:admin,division')->group(function () {
+        Route::get('/division-work/{orderItem}/edit', [DivisionWorkController::class, 'edit'])->name('division-work.edit');
+        Route::patch('/division-work/{orderItem}/status', [DivisionWorkController::class, 'updateStatus'])->name('division-work.update-status');
+    });
+
+    // Riwayat Aktivitas
+    Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
 });

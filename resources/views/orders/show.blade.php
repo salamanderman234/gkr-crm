@@ -6,7 +6,7 @@
 <div class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-xl sm:text-2xl font-bold text-slate-800">Detail Order</h1>
-        <a href="{{ route('orders.index') }}"
+        <a href="{{ route('monitoring.index') }}"
            class="inline-flex items-center gap-2 px-4 py-2 rounded bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition shrink-0">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
@@ -90,12 +90,13 @@
                                 <th class="px-3 py-2.5 border-b-2 border-r border-slate-200">Nama Item / Sample</th>
                                 <th class="px-3 py-2.5 text-center border-b-2 border-r border-slate-200">Qty</th>
                                 <th class="px-3 py-2.5 border-b-2 border-r border-slate-200">Divisi</th>
-                                <th class="px-3 py-2.5 border-b-2 border-slate-200">Status</th>
+                                <th class="px-3 py-2.5 border-b-2 border-r border-slate-200">Status</th>
+                                <th class="px-3 py-2.5 w-16 text-center border-b-2 border-slate-200">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($order->items as $idx => $item)
-                                <tr class="odd:bg-white even:bg-slate-50/40">
+                                <tr class="odd:bg-white even:bg-slate-50/40 hover:bg-emerald-50/30">
                                     <td class="px-3 py-2.5 text-center text-slate-500 tabular-nums border-b border-r border-slate-200 {{ $loop->last ? 'border-b-0' : '' }}">{{ $idx + 1 }}</td>
                                     <td class="px-3 py-2.5 border-b border-r border-slate-200 {{ $loop->last ? 'border-b-0' : '' }}">
                                         <div class="font-semibold text-slate-900">{{ $item->item_name }}</div>
@@ -105,7 +106,33 @@
                                     </td>
                                     <td class="px-3 py-2.5 text-center tabular-nums whitespace-nowrap border-b border-r border-slate-200 {{ $loop->last ? 'border-b-0' : '' }}">{{ $item->quantity }} {{ $item->unit }}</td>
                                     <td class="px-3 py-2.5 whitespace-nowrap border-b border-r border-slate-200 {{ $loop->last ? 'border-b-0' : '' }}">{{ $item->division->name }}</td>
-                                    <td class="px-3 py-2.5 whitespace-nowrap border-b border-slate-200 {{ $loop->last ? 'border-b-0' : '' }}">{{ $item->status->name }}</td>
+                                    <td class="px-3 py-2.5 whitespace-nowrap border-b border-r border-slate-200 {{ $loop->last ? 'border-b-0' : '' }}">
+                                        <span class="inline-flex px-2.5 py-0.5 rounded text-xs font-semibold {{ $item->status->is_terminal_done ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : ($item->status->is_terminal_cancelled ? 'bg-rose-50 text-rose-700 border border-rose-200' : (in_array($item->status->code, ['menunggu_bahan_baku', 'menunggu_approval']) ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-sky-50 text-sky-700 border border-sky-200')) }}">
+                                            {{ $item->status->name }}
+                                        </span>
+                                    </td>
+                                    <td class="px-3 py-2.5 text-center whitespace-nowrap border-b border-slate-200 {{ $loop->last ? 'border-b-0' : '' }}">
+                                        <button type="button"
+                                                onclick="toggleActionMenu('item-action-menu-{{ $item->id }}', this, event)"
+                                                class="p-1.5 rounded text-slate-500 hover:bg-slate-200/70 hover:text-slate-800 transition"
+                                                aria-label="Aksi">
+                                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z"/>
+                                            </svg>
+                                        </button>
+
+                                        <div id="item-action-menu-{{ $item->id }}"
+                                             class="action-dropdown hidden fixed w-44 rounded bg-white shadow-lg border border-slate-200 py-1 z-50 text-left">
+                                            <a href="{{ route('division-work.show', $item) }}"
+                                               class="flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                                                <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                                </svg>
+                                                <span>Detail Pekerjaan</span>
+                                            </a>
+                                        </div>
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -127,4 +154,42 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+<script>
+    function toggleActionMenu(id, btn, event) {
+        event.stopPropagation();
+        const menu = document.getElementById(id);
+        const isHidden = menu.classList.contains('hidden');
+
+        document.querySelectorAll('.action-dropdown').forEach(el => el.classList.add('hidden'));
+
+        if (isHidden) {
+            menu.classList.remove('hidden');
+            const rect = btn.getBoundingClientRect();
+            const menuWidth = menu.offsetWidth || 176;
+            const menuHeight = menu.offsetHeight || 48;
+
+            let left = rect.right - menuWidth;
+            if (left < 8) left = 8;
+
+            let top = rect.bottom + 4;
+            if (top + menuHeight > window.innerHeight - 8) {
+                top = rect.top - menuHeight - 4;
+            }
+
+            menu.style.left = left + 'px';
+            menu.style.top = top + 'px';
+        }
+    }
+
+    document.addEventListener('click', function () {
+        document.querySelectorAll('.action-dropdown').forEach(el => el.classList.add('hidden'));
+    });
+
+    window.addEventListener('scroll', function () {
+        document.querySelectorAll('.action-dropdown').forEach(el => el.classList.add('hidden'));
+    }, true);
+</script>
+@endpush
 @endsection

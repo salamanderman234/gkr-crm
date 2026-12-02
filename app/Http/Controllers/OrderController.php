@@ -46,6 +46,56 @@ class OrderController extends Controller
         return view('orders.index', compact('orders', 'q', 'perPage'));
     }
 
+    public function monitoring(Request $request)
+    {
+        $q = trim((string) $request->get('q', ''));
+        $categoryId = $request->get('category_id');
+        $divisionId = $request->get('division_id');
+        $overallStatus = $request->get('overall_status');
+        $dateFrom = $request->get('date_from');
+        $dateTo = $request->get('date_to');
+        $perPage = in_array((int) $request->get('per_page', 10), [10, 25, 50], true)
+            ? (int) $request->get('per_page', 10)
+            : 10;
+
+        $orders = Order::with(['customer', 'category', 'items.division', 'items.status'])
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('order_number', 'like', "%{$q}%")
+                        ->orWhere('title', 'like', "%{$q}%")
+                        ->orWhereHas('customer', function ($cq) use ($q) {
+                            $cq->where('name', 'like', "%{$q}%")
+                                ->orWhere('company_brand', 'like', "%{$q}%");
+                        });
+                });
+            })
+            ->when($categoryId, fn ($qr) => $qr->where('category_id', $categoryId))
+            ->when($overallStatus, fn ($qr) => $qr->where('overall_status', $overallStatus))
+            ->when($dateFrom, fn ($qr) => $qr->whereDate('order_date', '>=', $dateFrom))
+            ->when($dateTo, fn ($qr) => $qr->whereDate('order_date', '<=', $dateTo))
+            ->when($divisionId, fn ($qr) => $qr->whereHas('items', fn ($iq) => $iq->where('division_id', $divisionId)))
+            ->orderByDesc('order_date')
+            ->orderByDesc('id')
+            ->paginate($perPage)
+            ->withQueryString();
+
+        $categories = Category::where('is_active', true)->orderBy('id')->get();
+        $divisions = Division::where('is_active', true)->orderBy('id')->get();
+
+        return view('orders.monitoring', compact(
+            'orders',
+            'categories',
+            'divisions',
+            'q',
+            'categoryId',
+            'divisionId',
+            'overallStatus',
+            'dateFrom',
+            'dateTo',
+            'perPage'
+        ));
+    }
+
     public function create(Request $request)
     {
         $customers = Customer::orderBy('name')->get();

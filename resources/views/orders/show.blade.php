@@ -6,13 +6,32 @@
 <div class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-xl sm:text-2xl font-bold text-slate-800">Detail Order</h1>
-        <a href="{{ route('monitoring.index') }}"
-           class="inline-flex items-center gap-2 px-4 py-2 rounded bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition shrink-0">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-            </svg>
-            <span>Kembali</span>
-        </a>
+        <div class="flex flex-wrap gap-2">
+            @if(auth()->user()->isAdmin())
+                <button type="button" onclick="openWaModal('order_completed')"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+                    Hubungi WhatsApp
+                </button>
+            @endif
+            @if($order->invoice)
+                <a href="{{ route('invoices.show', $order->invoice) }}"
+                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-sm transition">
+                    Lihat Invoice ({{ $order->invoice->invoice_number }})
+                </a>
+            @elseif(auth()->user()->isAdmin() && $order->overall_status !== 'dibatalkan')
+                <a href="{{ route('invoices.create', ['order_id' => $order->id]) }}"
+                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold shadow-sm transition">
+                    + Buat Invoice
+                </a>
+            @endif
+            <a href="{{ route('monitoring.index') }}"
+               class="inline-flex items-center gap-2 px-4 py-2 rounded bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition shrink-0">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                </svg>
+                <span>Kembali</span>
+            </a>
+        </div>
     </div>
 
     <div class="bg-white rounded-md border border-slate-200 shadow-sm p-4 sm:p-6">
@@ -122,7 +141,7 @@
                                         </button>
 
                                         <div id="item-action-menu-{{ $item->id }}"
-                                             class="action-dropdown hidden fixed w-44 rounded bg-white shadow-lg border border-slate-200 py-1 z-50 text-left">
+                                             class="action-dropdown hidden fixed w-48 rounded bg-white shadow-lg border border-slate-200 py-1 z-50 text-left">
                                             <a href="{{ route('division-work.show', $item) }}"
                                                class="flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
                                                 <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -131,6 +150,13 @@
                                                 </svg>
                                                 <span>Detail Pekerjaan</span>
                                             </a>
+                                            @if(auth()->user()->isAdmin() && $item->status->is_terminal_done)
+                                                <button type="button"
+                                                        onclick="openWaModal('item_completed', '{{ addslashes($item->item_name) }}', '{{ addslashes($item->status->name) }}')"
+                                                        class="w-full flex items-center gap-2 text-left px-3.5 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-50">
+                                                    <span>WA Item Selesai</span>
+                                                </button>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>
@@ -155,8 +181,77 @@
     </div>
 </div>
 
+@if(auth()->user()->isAdmin())
+<!-- Direct WhatsApp Modal -->
+<div id="wa-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+    <div class="w-full max-w-lg rounded-md bg-white shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="flex items-center justify-between px-5 py-4 bg-emerald-800 text-white">
+            <div>
+                <h3 class="font-semibold text-base">Hubungi via WhatsApp</h3>
+                <p class="text-xs text-emerald-100">{{ $order->customer->name }} ({{ $order->customer->whatsapp_number }})</p>
+            </div>
+            <button type="button" onclick="document.getElementById('wa-modal').classList.add('hidden')" class="text-emerald-200 hover:text-white">✕</button>
+        </div>
+        <div class="p-5 space-y-4 text-sm">
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Template Pesan</label>
+                <select id="wa-template-select" onchange="applyWaTemplate()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                    @foreach($templates as $tpl)
+                        <option value="{{ $tpl->code }}">{{ $tpl->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Pesan (Dapat Diedit Sebelum Dikirim)</label>
+                <textarea id="wa-message-body" rows="5" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="launchWhatsApp()" class="px-4 py-2 rounded bg-emerald-800 hover:bg-emerald-900 text-white font-semibold">Buka WhatsApp</button>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
+
 @push('scripts')
 <script>
+    const waTemplates = @json($templates);
+    const waVars = {
+        'Nama Pelanggan': @json($order->customer->name),
+        'Nomor Order': @json($order->order_number),
+        'Nama Order': @json($order->title),
+        'Status': @json($order->overallStatusLabel()),
+        'Nomor Invoice': @json($order->invoice?->invoice_number ?? '-'),
+        'Total Tagihan': @json($order->invoice ? \App\Services\CrmService::formatRupiah($order->invoice->total_amount) : '-'),
+        'Nama Item': '',
+    };
+
+    function openWaModal(defaultCode, itemName = '', itemStatus = '') {
+        waVars['Nama Item'] = itemName;
+        waVars['Status'] = itemStatus || @json($order->overallStatusLabel());
+        const select = document.getElementById('wa-template-select');
+        if (defaultCode) select.value = defaultCode;
+        applyWaTemplate();
+        document.getElementById('wa-modal').classList.remove('hidden');
+    }
+
+    function applyWaTemplate() {
+        const code = document.getElementById('wa-template-select').value;
+        const tpl = waTemplates.find(t => t.code === code) || waTemplates[0];
+        let text = tpl ? tpl.body : '';
+        for (const [k, v] of Object.entries(waVars)) {
+            text = text.split('[' + k + ']').join(v);
+        }
+        document.getElementById('wa-message-body').value = text;
+    }
+
+    function launchWhatsApp() {
+        const msg = document.getElementById('wa-message-body').value;
+        const phone = @json($order->customer->whatsapp_number);
+        const url = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
     function toggleActionMenu(id, btn, event) {
         event.stopPropagation();
         const menu = document.getElementById(id);

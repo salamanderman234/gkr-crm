@@ -13,36 +13,39 @@
         <div class="p-3 sm:p-4 space-y-4">
             <!-- Filters & Search Toolbar -->
             <form method="GET" action="{{ route('monitoring.index') }}" class="space-y-3 text-sm text-slate-600">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-                    <select name="category_id" onchange="this.form.submit()"
-                            class="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700 focus:border-emerald-700 focus:outline-none">
-                        <option value="">Semua Kategori</option>
-                        @foreach($categories as $cat)
-                            <option value="{{ $cat->id }}" {{ (string) $categoryId === (string) $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
-                        @endforeach
-                    </select>
+                <div class="flex flex-col lg:flex-row lg:items-center gap-2.5 pb-3 border-b border-slate-200">
+                    <span class="text-sm font-medium text-slate-600 shrink-0">Filter:</span>
+                    <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                        <select name="category_id" onchange="this.form.submit()"
+                                class="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700 focus:border-emerald-700 focus:outline-none">
+                            <option value="">Semua Kategori</option>
+                            @foreach($categories as $cat)
+                                <option value="{{ $cat->id }}" {{ (string) $categoryId === (string) $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
+                            @endforeach
+                        </select>
 
-                    <select name="division_id" onchange="this.form.submit()"
-                            class="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700 focus:border-emerald-700 focus:outline-none">
-                        <option value="">Semua Divisi</option>
-                        @foreach($divisions as $div)
-                            <option value="{{ $div->id }}" {{ (string) $divisionId === (string) $div->id ? 'selected' : '' }}>{{ $div->name }}</option>
-                        @endforeach
-                    </select>
+                        <select name="division_id" onchange="this.form.submit()"
+                                class="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700 focus:border-emerald-700 focus:outline-none">
+                            <option value="">Semua Divisi</option>
+                            @foreach($divisions as $div)
+                                <option value="{{ $div->id }}" {{ (string) $divisionId === (string) $div->id ? 'selected' : '' }}>{{ $div->name }}</option>
+                            @endforeach
+                        </select>
 
-                    <select name="overall_status" onchange="this.form.submit()"
-                            class="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700 focus:border-emerald-700 focus:outline-none">
-                        <option value="">Semua Status</option>
-                        <option value="dalam_proses" {{ $overallStatus === 'dalam_proses' ? 'selected' : '' }}>Dalam Proses</option>
-                        <option value="selesai" {{ $overallStatus === 'selesai' ? 'selected' : '' }}>Selesai</option>
-                        <option value="dibatalkan" {{ $overallStatus === 'dibatalkan' ? 'selected' : '' }}>Dibatalkan</option>
-                    </select>
+                        <select name="overall_status" onchange="this.form.submit()"
+                                class="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700 focus:border-emerald-700 focus:outline-none">
+                            <option value="">Semua Status</option>
+                            <option value="dalam_proses" {{ $overallStatus === 'dalam_proses' ? 'selected' : '' }}>Dalam Proses</option>
+                            <option value="selesai" {{ $overallStatus === 'selesai' ? 'selected' : '' }}>Selesai</option>
+                            <option value="dibatalkan" {{ $overallStatus === 'dibatalkan' ? 'selected' : '' }}>Dibatalkan</option>
+                        </select>
 
-                    <input type="date" name="date_from" value="{{ $dateFrom }}" onchange="this.form.submit()" title="Dari Tanggal Order"
-                           class="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700 focus:border-emerald-700 focus:outline-none">
+                        <input type="date" name="date_from" value="{{ $dateFrom }}" onchange="this.form.submit()" title="Dari Tanggal Order"
+                               class="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700 focus:border-emerald-700 focus:outline-none">
 
-                    <input type="date" name="date_to" value="{{ $dateTo }}" onchange="this.form.submit()" title="Sampai Tanggal Order"
-                           class="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700 focus:border-emerald-700 focus:outline-none">
+                        <input type="date" name="date_to" value="{{ $dateTo }}" onchange="this.form.submit()" title="Sampai Tanggal Order"
+                               class="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700 focus:border-emerald-700 focus:outline-none">
+                    </div>
                 </div>
 
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">

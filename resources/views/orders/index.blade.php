@@ -97,7 +97,24 @@
                                     </button>
 
                                     <div id="action-menu-{{ $ord->id }}"
-                                         class="action-dropdown hidden fixed w-36 rounded bg-white shadow-lg border border-slate-200 py-1 z-50 text-left">
+                                         class="action-dropdown hidden fixed w-40 rounded bg-white shadow-lg border border-slate-200 py-1 z-50 text-left">
+                                        @if($ord->invoice)
+                                            <a href="{{ route('invoices.show', $ord->invoice) }}"
+                                               class="flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-50">
+                                                <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                                </svg>
+                                                <span>Lihat Invoice</span>
+                                            </a>
+                                        @elseif(auth()->user()->isAdmin() && $ord->overall_status !== 'dibatalkan')
+                                            <a href="{{ route('invoices.create', ['order_id' => $ord->id]) }}"
+                                               class="flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-50">
+                                                <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                                                </svg>
+                                                <span>Buat Invoice</span>
+                                            </a>
+                                        @endif
                                         @if(auth()->user()->isAdmin())
                                             <a href="{{ route('orders.edit', $ord) }}"
                                                class="flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">

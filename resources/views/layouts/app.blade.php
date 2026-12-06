@@ -55,6 +55,16 @@
 <body class="text-slate-800 antialiased">
 @php
     $authUser = auth()->user();
+    $headerNotifications = $authUser
+        ? \App\Models\AppNotification::where('recipient_user_id', $authUser->id)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->limit(15)
+            ->get()
+        : collect();
+    $unreadCount = $authUser
+        ? \App\Models\AppNotification::where('recipient_user_id', $authUser->id)->where('is_read', false)->count()
+        : 0;
 
     $initials = collect(explode(' ', $authUser->full_name ?? 'U'))
         ->filter()
@@ -112,6 +122,35 @@
         ],
         request()->routeIs('activity-logs.*') => [
             ['label' => 'Riwayat Aktivitas', 'url' => null],
+        ],
+        request()->routeIs('invoices.create') => [
+            ['label' => 'Invoice', 'url' => route('invoices.index')],
+            ['label' => 'Buat Invoice', 'url' => null],
+        ],
+        request()->routeIs('invoices.edit') => [
+            ['label' => 'Invoice', 'url' => route('invoices.index')],
+            ['label' => 'Revisi', 'url' => null],
+        ],
+        request()->routeIs('invoices.show') => [
+            ['label' => 'Invoice', 'url' => route('invoices.index')],
+            ['label' => 'Detail', 'url' => null],
+        ],
+        request()->routeIs('invoices.*') => [
+            ['label' => 'Invoice', 'url' => null],
+        ],
+        request()->routeIs('notifications.*') => [
+            ['label' => 'Notifikasi', 'url' => null],
+        ],
+        request()->routeIs('settings.users.create') => [
+            ['label' => 'Pengaturan', 'url' => route('settings.index', ['tab' => 'users'])],
+            ['label' => 'Tambah Pengguna', 'url' => null],
+        ],
+        request()->routeIs('settings.users.edit') => [
+            ['label' => 'Pengaturan', 'url' => route('settings.index', ['tab' => 'users'])],
+            ['label' => 'Edit Pengguna', 'url' => null],
+        ],
+        request()->routeIs('settings.*') => [
+            ['label' => 'Pengaturan', 'url' => null],
         ],
         default => [
             ['label' => 'Halaman', 'url' => null],
@@ -205,7 +244,7 @@
                         <span class="sidebar-text truncate">Pekerjaan Divisi</span>
                     </span>
                 </a>
-                @php $logActive = request()->routeIs('activity-logs.*'); @endphp
+                    @php $logActive = request()->routeIs('activity-logs.*'); @endphp
                 <a href="{{ route('activity-logs.index') }}"
                    title="Riwayat Aktivitas"
                    class="nav-link-item flex items-center justify-between px-3 py-2 rounded-lg font-medium transition {{ $logActive ? 'bg-emerald-700 text-white shadow-sm' : 'text-emerald-100/80 hover:bg-emerald-900/70 hover:text-white' }}">
@@ -216,6 +255,33 @@
                         <span class="sidebar-text truncate">Riwayat Aktivitas</span>
                     </span>
                 </a>
+                @if(in_array($authUser->role?->code, ['admin', 'management']))
+                    @php $invActive = request()->routeIs('invoices.*'); @endphp
+                    <a href="{{ route('invoices.index') }}"
+                       title="Invoice"
+                       class="nav-link-item flex items-center justify-between px-3 py-2 rounded-lg font-medium transition {{ $invActive ? 'bg-emerald-700 text-white shadow-sm' : 'text-emerald-100/80 hover:bg-emerald-900/70 hover:text-white' }}">
+                        <span class="flex items-center gap-3 min-w-0">
+                            <svg class="w-[18px] h-[18px] shrink-0 {{ $invActive ? 'text-white' : 'text-emerald-300/80' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                            <span class="sidebar-text truncate">Invoice</span>
+                        </span>
+                    </a>
+                @endif
+                @if(in_array($authUser->role?->code, ['admin', 'management']))
+                    @php $setActive = request()->routeIs('settings.*'); @endphp
+                    <a href="{{ route('settings.index') }}"
+                       title="Pengaturan"
+                       class="nav-link-item flex items-center justify-between px-3 py-2 rounded-lg font-medium transition {{ $setActive ? 'bg-emerald-700 text-white shadow-sm' : 'text-emerald-100/80 hover:bg-emerald-900/70 hover:text-white' }}">
+                        <span class="flex items-center gap-3 min-w-0">
+                            <svg class="w-[18px] h-[18px] shrink-0 {{ $setActive ? 'text-white' : 'text-emerald-300/80' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <span class="sidebar-text truncate">Pengaturan</span>
+                        </span>
+                    </a>
+                @endif
             </div>
         </nav>
 
@@ -248,6 +314,69 @@
 
             <!-- Right Navbar Links -->
             <div class="flex items-center gap-1.5 sm:gap-2">
+                <!-- Notification Bell Dropdown -->
+                <div class="relative">
+                    <button onclick="toggleDropdown('notif-dropdown')"
+                            class="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition" title="Notifikasi">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
+                        <span id="notif-bell-badge"
+                              class="{{ $unreadCount > 0 ? 'flex' : 'hidden' }} absolute top-1 right-1 min-w-[16px] h-[16px] px-1 items-center justify-center rounded-full bg-amber-500 text-white text-[10px] font-bold leading-none">
+                            {{ $unreadCount > 99 ? '99+' : $unreadCount }}
+                        </span>
+                    </button>
+
+                    <div id="notif-dropdown" class="dropdown-menu hidden absolute right-0 mt-2 w-80 sm:w-96 rounded-lg bg-white shadow-xl border border-slate-200 overflow-hidden z-50">
+                        <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 bg-slate-50">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-slate-800">Notifikasi</span>
+                                <span id="notif-unread-label" class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold {{ $unreadCount > 0 ? '' : 'hidden' }}">
+                                    {{ $unreadCount }} baru
+                                </span>
+                            </div>
+                            <button id="notif-read-all-btn"
+                                    type="button"
+                                    onclick="markAllNotificationsRead(event)"
+                                    class="{{ $unreadCount > 0 ? '' : 'hidden' }} inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-900 hover:underline transition">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                </svg>
+                                <span>Tandai semua dibaca</span>
+                            </button>
+                        </div>
+                        <div class="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                            @forelse($headerNotifications as $n)
+                                <div data-notif-item="{{ $n->id }}"
+                                     class="flex items-start gap-2.5 px-4 py-3 transition {{ !$n->is_read ? 'bg-emerald-50/40 hover:bg-emerald-50/70' : 'bg-white hover:bg-slate-50' }}">
+                                    <span data-notif-dot class="mt-1.5 w-2 h-2 rounded-full shrink-0 {{ !$n->is_read ? 'bg-emerald-600' : 'bg-slate-200' }}"></span>
+                                    <form method="POST" action="{{ route('notifications.read', $n) }}" class="flex-1 min-w-0">
+                                        @csrf
+                                        <button type="submit" class="w-full text-left block">
+                                            <p data-notif-title class="text-xs {{ !$n->is_read ? 'font-bold text-slate-900' : 'font-medium text-slate-600' }}">{{ $n->title }}</p>
+                                            <p class="text-xs text-slate-600 mt-0.5 line-clamp-2">{{ $n->message }}</p>
+                                            <p class="text-[10px] text-slate-400 mt-1">{{ $n->created_at?->format('d M Y H:i') }}</p>
+                                        </button>
+                                    </form>
+                                    @if(!$n->is_read)
+                                        <button type="button"
+                                                data-notif-read-btn
+                                                onclick="markNotificationRead({{ $n->id }}, this, event)"
+                                                title="Tandai sudah dibaca"
+                                                class="shrink-0 mt-0.5 p-1 rounded text-emerald-700 hover:bg-emerald-100 transition">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                        </button>
+                                    @endif
+                                </div>
+                            @empty
+                                <div class="p-6 text-center text-xs text-slate-500">Belum ada notifikasi.</div>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
+
                 <!-- User Menu Dropdown -->
                 <div class="relative">
                     <button onclick="toggleDropdown('user-dropdown')" class="flex items-center gap-2 pl-2 pr-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition">
@@ -365,6 +494,85 @@
             document.querySelectorAll('.dropdown-menu').forEach(el => el.classList.add('hidden'));
         }
     });
+
+    function updateNotificationBadge(unreadCount) {
+        const badge = document.getElementById('notif-bell-badge');
+        const label = document.getElementById('notif-unread-label');
+        const readAllBtn = document.getElementById('notif-read-all-btn');
+
+        if (badge) {
+            if (unreadCount > 0) {
+                badge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+                badge.classList.remove('hidden');
+                badge.classList.add('flex');
+            } else {
+                badge.classList.add('hidden');
+                badge.classList.remove('flex');
+            }
+        }
+        if (label) {
+            if (unreadCount > 0) {
+                label.textContent = unreadCount + ' baru';
+                label.classList.remove('hidden');
+            } else {
+                label.classList.add('hidden');
+            }
+        }
+        if (readAllBtn) {
+            readAllBtn.classList.toggle('hidden', unreadCount <= 0);
+        }
+    }
+
+    function markNotificationItemAsReadUI(item) {
+        if (!item) return;
+        item.classList.remove('bg-emerald-50/40', 'hover:bg-emerald-50/70');
+        item.classList.add('bg-white', 'hover:bg-slate-50');
+        const dot = item.querySelector('[data-notif-dot]');
+        if (dot) {
+            dot.classList.remove('bg-emerald-600');
+            dot.classList.add('bg-slate-200');
+        }
+        const title = item.querySelector('[data-notif-title]');
+        if (title) {
+            title.classList.remove('font-bold', 'text-slate-900');
+            title.classList.add('font-medium', 'text-slate-600');
+        }
+        const btn = item.querySelector('[data-notif-read-btn]');
+        if (btn) btn.remove();
+    }
+
+    async function markNotificationRead(id, btn, event) {
+        if (event) event.stopPropagation();
+        try {
+            const res = await fetch(`{{ url('/notifications') }}/${id}/read`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'Accept': 'application/json',
+                },
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            markNotificationItemAsReadUI(btn.closest('[data-notif-item]'));
+            updateNotificationBadge(data.unread_count ?? 0);
+        } catch (e) {}
+    }
+
+    async function markAllNotificationsRead(event) {
+        if (event) event.stopPropagation();
+        try {
+            const res = await fetch(`{{ route('notifications.read-all') }}`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'Accept': 'application/json',
+                },
+            });
+            if (!res.ok) return;
+            document.querySelectorAll('#notif-dropdown [data-notif-item]').forEach(markNotificationItemAsReadUI);
+            updateNotificationBadge(0);
+        } catch (e) {}
+    }
 
     function toggleFullscreen() {
         if (!document.fullscreenElement) {

@@ -190,8 +190,8 @@
             </div>
         </div>
 
-        <!-- Secondary Info-Boxes + Division Workload -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Secondary Info-Boxes -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="bg-white rounded-md border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
                 <div class="w-11 h-11 rounded bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -213,6 +213,30 @@
                 <div>
                     <div class="text-xs text-slate-500">Total Pelanggan</div>
                     <div class="text-xl font-bold text-slate-900 tabular-nums">{{ $kpis['total_customers'] }}</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-md border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-xs text-slate-500">Total Tagihan Aktif</div>
+                    <div class="text-sm font-bold text-slate-900 tabular-nums truncate">{{ \App\Services\CrmService::formatRupiah($kpis['total_invoiced']) }}</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-md border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-xs text-slate-500">Sudah Dibayar ({{ $kpis['unpaid_invoices'] }} belum lunas)</div>
+                    <div class="text-sm font-bold text-emerald-800 tabular-nums truncate">{{ \App\Services\CrmService::formatRupiah($kpis['total_paid']) }}</div>
                 </div>
             </div>
         </div>

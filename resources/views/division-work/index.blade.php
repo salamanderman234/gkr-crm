@@ -14,7 +14,8 @@
     <div class="bg-white rounded-md border border-slate-200 shadow-sm">
         <div class="p-3 sm:p-4 space-y-4">
             <!-- Status Group Tabs -->
-            <div class="flex flex-wrap gap-1.5 pb-3 border-b border-slate-200">
+            <div class="flex flex-wrap items-center gap-1.5 pb-3 border-b border-slate-200">
+                <span class="text-sm font-medium text-slate-600 mr-1">Filter status:</span>
                 @php
                     $tabs = [
                         'all' => 'Semua',
@@ -50,13 +51,16 @@
                     </div>
 
                     @if(!auth()->user()->isDivision())
-                        <select name="division_id" onchange="this.form.submit()"
-                                class="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700 focus:border-emerald-700 focus:outline-none">
-                            <option value="">Semua Divisi</option>
-                            @foreach($divisions as $div)
-                                <option value="{{ $div->id }}" {{ (string) $divisionFilter === (string) $div->id ? 'selected' : '' }}>{{ $div->name }}</option>
-                            @endforeach
-                        </select>
+                        <div class="flex items-center gap-2">
+                            <label for="division_id" class="text-sm font-medium text-slate-600 shrink-0">Filter:</label>
+                            <select id="division_id" name="division_id" onchange="this.form.submit()"
+                                    class="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700 focus:border-emerald-700 focus:outline-none">
+                                <option value="">Semua Divisi</option>
+                                @foreach($divisions as $div)
+                                    <option value="{{ $div->id }}" {{ (string) $divisionFilter === (string) $div->id ? 'selected' : '' }}>{{ $div->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
                     @endif
                 </div>
 

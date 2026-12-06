@@ -71,10 +71,14 @@ class CrmService {
         string $title,
         string $message,
         ?int $orderId = null,
-        ?int $orderItemId = null
+        ?int $orderItemId = null,
+        ?int $excludeUserId = null
     ): void {
+        $actorId = $excludeUserId ?? auth()->id();
+
         $admins = User::query()
             ->where('is_active', true)
+            ->when($actorId, fn ($q) => $q->where('id', '!=', $actorId))
             ->whereHas('role', fn ($q) => $q->where('code', 'admin'))
             ->pluck('id');
 
@@ -98,11 +102,15 @@ class CrmService {
         string $title,
         string $message,
         ?int $orderId = null,
-        ?int $orderItemId = null
+        ?int $orderItemId = null,
+        ?int $excludeUserId = null
     ): void {
+        $actorId = $excludeUserId ?? auth()->id();
+
         $users = User::query()
             ->where('is_active', true)
             ->where('division_id', $divisionId)
+            ->when($actorId, fn ($q) => $q->where('id', '!=', $actorId))
             ->whereHas('role', fn ($q) => $q->where('code', 'division'))
             ->pluck('id');
 

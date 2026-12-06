@@ -10,6 +10,7 @@ use App\Models\Customer;
 use App\Models\Division;
 use App\Models\ItemStatus;
 use App\Models\ItemStatusLog;
+use App\Models\MessageTemplate;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\SystemSetting;
@@ -26,7 +27,7 @@ class OrderController extends Controller {
             ? (int) $request->get('per_page', 10)
             : 10;
 
-        $orders = Order::with(['customer', 'category'])
+        $orders = Order::with(['customer', 'category', 'invoice'])
             ->withCount('items')
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($sub) use ($q) {
@@ -242,9 +243,12 @@ class OrderController extends Controller {
             'items.category',
             'items.attachments',
             'attachments',
+            'invoice',
         ]);
 
-        return view('orders.show', compact('order'));
+        $templates = MessageTemplate::where('is_active', true)->orderBy('id')->get();
+
+        return view('orders.show', compact('order', 'templates'));
     }
 
     public function edit(Order $order) {

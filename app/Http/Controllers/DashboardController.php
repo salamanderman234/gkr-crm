@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Customer;
 use App\Models\Division;
+use App\Models\Invoice;
 use App\Models\ItemStatusLog;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -51,6 +52,9 @@ class DashboardController extends Controller {
             'overdue' => Order::where('overall_status', 'dalam_proses')->whereDate('target_date', '<', $today)->count(),
             'waiting_material' => OrderItem::whereHas('status', fn ($q) => $q->where('code', 'menunggu_bahan_baku'))->count(),
             'total_customers' => Customer::count(),
+            'total_invoiced' => Invoice::where('payment_status', '!=', 'cancelled')->sum('total_amount'),
+            'total_paid' => Invoice::where('payment_status', '!=', 'cancelled')->sum('paid_amount'),
+            'unpaid_invoices' => Invoice::whereIn('payment_status', ['draft', 'sent', 'partially_paid', 'overdue'])->count(),
         ];
 
         $divisionSummary = Division::with(['orderItems.status'])

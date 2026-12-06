@@ -5,7 +5,7 @@
 @section('content')
 <div class="space-y-4">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <h1 class="text-xl sm:text-2xl font-bold text-slate-800">Riwayat Aktivitas (Audit Log)</h1>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-800">Riwayat Aktivitas</h1>
     </div>
 
     <!-- SB Admin Style Card -->
@@ -44,7 +44,6 @@
                 <table class="w-full text-sm text-left border-separate border-spacing-0">
                     <thead class="bg-slate-50 text-xs uppercase font-bold text-slate-600">
                         <tr>
-                            <th class="px-3 py-2.5 sm:px-4 sm:py-3 w-12 text-center whitespace-nowrap border-b-2 border-r border-slate-200">No</th>
                             <th class="px-3 py-2.5 sm:px-4 sm:py-3 whitespace-nowrap border-b-2 border-r border-slate-200">Waktu</th>
                             <th class="px-3 py-2.5 sm:px-4 sm:py-3 min-w-[200px] border-b-2 border-r border-slate-200">Order &amp; Item</th>
                             <th class="px-3 py-2.5 sm:px-4 sm:py-3 whitespace-nowrap border-b-2 border-r border-slate-200">Divisi</th>
@@ -54,9 +53,8 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($statusLogs as $index => $log)
+                        @forelse($statusLogs as $log)
                             <tr class="odd:bg-white even:bg-slate-50/40 hover:bg-emerald-50/30">
-                                <td class="px-3 py-2.5 sm:px-4 sm:py-3 text-center text-slate-500 tabular-nums whitespace-nowrap border-b border-r border-slate-200 {{ $loop->last ? 'border-b-0' : '' }}">{{ $statusLogs->firstItem() + $index }}</td>
                                 <td class="px-3 py-2.5 sm:px-4 sm:py-3 text-xs text-slate-500 whitespace-nowrap border-b border-r border-slate-200 {{ $loop->last ? 'border-b-0' : '' }}">{{ $log->created_at?->format('d M Y H:i') }}</td>
                                 <td class="px-3 py-2.5 sm:px-4 sm:py-3 border-b border-r border-slate-200 {{ $loop->last ? 'border-b-0' : '' }}">
                                     <div class="font-bold text-emerald-800 tabular-nums">{{ $log->order->order_number }}</div>
@@ -72,7 +70,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="px-4 py-8 text-center text-slate-500">Belum ada riwayat aktivitas.</td>
+                                <td colspan="6" class="px-4 py-8 text-center text-slate-500">Belum ada riwayat aktivitas.</td>
                             </tr>
                         @endforelse
                     </tbody>

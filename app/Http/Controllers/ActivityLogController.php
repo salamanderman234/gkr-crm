@@ -24,6 +24,7 @@ class ActivityLogController extends Controller {
                 });
             })
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->paginate($perPage)
             ->withQueryString();
 

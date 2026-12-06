@@ -183,6 +183,7 @@
 
         <!-- Sidebar Navigation (Only Scrollable Container) -->
         <nav class="flex-1 min-h-0 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-4 text-[13px]">
+            <!-- UTAMA -->
             <div class="space-y-1">
                 <div class="sidebar-header px-3 pt-1 pb-1 text-[10px] font-bold tracking-wider uppercase text-emerald-400/70">
                     UTAMA
@@ -198,7 +199,14 @@
                         <span class="sidebar-text truncate">Dashboard</span>
                     </span>
                 </a>
-                @if(in_array($authUser->role?->code, ['admin', 'management']))
+            </div>
+
+            @if(in_array($authUser->role?->code, ['admin', 'management']))
+                <!-- CRM & ORDER -->
+                <div class="space-y-1">
+                    <div class="sidebar-header px-3 pt-1 pb-1 text-[10px] font-bold tracking-wider uppercase text-emerald-400/70">
+                        CRM &amp; ORDER
+                    </div>
                     @php $custActive = request()->routeIs('customers.*'); @endphp
                     <a href="{{ route('customers.index') }}"
                        title="Data Pelanggan"
@@ -232,7 +240,14 @@
                             <span class="sidebar-text truncate">Monitoring Order</span>
                         </span>
                     </a>
-                @endif
+                </div>
+            @endif
+
+            <!-- PRODUKSI & AKTIVITAS -->
+            <div class="space-y-1">
+                <div class="sidebar-header px-3 pt-1 pb-1 text-[10px] font-bold tracking-wider uppercase text-emerald-400/70">
+                    PRODUKSI &amp; AKTIVITAS
+                </div>
                 @php $divWorkActive = request()->routeIs('division-work.*'); @endphp
                 <a href="{{ route('division-work.index') }}"
                    title="Pekerjaan Divisi"
@@ -244,7 +259,7 @@
                         <span class="sidebar-text truncate">Pekerjaan Divisi</span>
                     </span>
                 </a>
-                    @php $logActive = request()->routeIs('activity-logs.*'); @endphp
+                @php $logActive = request()->routeIs('activity-logs.*'); @endphp
                 <a href="{{ route('activity-logs.index') }}"
                    title="Riwayat Aktivitas"
                    class="nav-link-item flex items-center justify-between px-3 py-2 rounded-lg font-medium transition {{ $logActive ? 'bg-emerald-700 text-white shadow-sm' : 'text-emerald-100/80 hover:bg-emerald-900/70 hover:text-white' }}">
@@ -255,7 +270,14 @@
                         <span class="sidebar-text truncate">Riwayat Aktivitas</span>
                     </span>
                 </a>
-                @if(in_array($authUser->role?->code, ['admin', 'management']))
+            </div>
+
+            @if(in_array($authUser->role?->code, ['admin', 'management']))
+                <!-- KEUANGAN & SISTEM -->
+                <div class="space-y-1">
+                    <div class="sidebar-header px-3 pt-1 pb-1 text-[10px] font-bold tracking-wider uppercase text-emerald-400/70">
+                        KEUANGAN &amp; SISTEM
+                    </div>
                     @php $invActive = request()->routeIs('invoices.*'); @endphp
                     <a href="{{ route('invoices.index') }}"
                        title="Invoice"
@@ -267,8 +289,6 @@
                             <span class="sidebar-text truncate">Invoice</span>
                         </span>
                     </a>
-                @endif
-                @if(in_array($authUser->role?->code, ['admin', 'management']))
                     @php $setActive = request()->routeIs('settings.*'); @endphp
                     <a href="{{ route('settings.index') }}"
                        title="Pengaturan"
@@ -281,8 +301,8 @@
                             <span class="sidebar-text truncate">Pengaturan</span>
                         </span>
                     </a>
-                @endif
-            </div>
+                </div>
+            @endif
         </nav>
 
         <!-- Sidebar Footer User Badge (Fixed Bottom) -->

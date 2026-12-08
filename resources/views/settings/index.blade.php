@@ -103,6 +103,19 @@
                     <input type="text" name="invoice_prefix" value="{{ $settings['invoice_prefix'] ?? 'INV' }}" {{ $isAdmin ? '' : 'disabled' }} placeholder="INV"
                            class="w-full rounded-lg border border-slate-300 px-3.5 py-2 focus:border-emerald-700 focus:outline-none">
                 </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Pengingat Deadline SLA</label>
+                    <select name="sla_reminder_enabled" {{ $isAdmin ? '' : 'disabled' }}
+                            class="w-full rounded-lg border border-slate-300 px-3.5 py-2 bg-white focus:border-emerald-700 focus:outline-none">
+                        <option value="1" {{ ($settings['sla_reminder_enabled'] ?? '1') === '1' ? 'selected' : '' }}>Aktif</option>
+                        <option value="0" {{ ($settings['sla_reminder_enabled'] ?? '1') === '0' ? 'selected' : '' }}>Nonaktif</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Ambang Pengingat SLA (Hari Sebelum Target)</label>
+                    <input type="number" min="0" max="30" name="sla_reminder_days" value="{{ $settings['sla_reminder_days'] ?? '2' }}" {{ $isAdmin ? '' : 'disabled' }} placeholder="2"
+                           class="w-full rounded-lg border border-slate-300 px-3.5 py-2 focus:border-emerald-700 focus:outline-none">
+                </div>
             </div>
             @if($isAdmin)
                 <div class="pt-3 border-t border-slate-100 flex justify-end">

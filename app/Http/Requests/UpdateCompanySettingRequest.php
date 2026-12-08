@@ -22,6 +22,8 @@ class UpdateCompanySettingRequest extends FormRequest {
             'order_prefix' => ['nullable', 'string', 'max:20'],
             'invoice_prefix' => ['nullable', 'string', 'max:20'],
             'default_tax_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'sla_reminder_enabled' => ['nullable', 'in:0,1'],
+            'sla_reminder_days' => ['nullable', 'integer', 'min:0', 'max:30'],
         ];
     }
 }

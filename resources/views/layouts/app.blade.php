@@ -123,6 +123,9 @@
         request()->routeIs('activity-logs.*') => [
             ['label' => 'Riwayat Aktivitas', 'url' => null],
         ],
+        request()->routeIs('reports.*') => [
+            ['label' => 'Laporan', 'url' => null],
+        ],
         request()->routeIs('invoices.create') => [
             ['label' => 'Invoice', 'url' => route('invoices.index')],
             ['label' => 'Buat Invoice', 'url' => null],
@@ -287,6 +290,17 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                             </svg>
                             <span class="sidebar-text truncate">Invoice</span>
+                        </span>
+                    </a>
+                    @php $repActive = request()->routeIs('reports.*'); @endphp
+                    <a href="{{ route('reports.index') }}"
+                       title="Laporan"
+                       class="nav-link-item flex items-center justify-between px-3 py-2 rounded-lg font-medium transition {{ $repActive ? 'bg-emerald-700 text-white shadow-sm' : 'text-emerald-100/80 hover:bg-emerald-900/70 hover:text-white' }}">
+                        <span class="flex items-center gap-3 min-w-0">
+                            <svg class="w-[18px] h-[18px] shrink-0 {{ $repActive ? 'text-white' : 'text-emerald-300/80' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                            <span class="sidebar-text truncate">Laporan</span>
                         </span>
                     </a>
                     @php $setActive = request()->routeIs('settings.*'); @endphp

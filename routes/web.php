@@ -8,6 +8,7 @@ use App\Http\Controllers\DivisionWorkController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +31,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/customers/{customer}/edit', [CustomerController::class, 'edit'])->name('customers.edit');
         Route::put('/customers/{customer}', [CustomerController::class, 'update'])->name('customers.update');
         Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])->name('customers.destroy');
+        Route::post('/customers/{customer}/interactions', [CustomerController::class, 'storeInteraction'])->name('customers.interactions.store');
+        Route::patch('/crm-interactions/{interaction}/status', [CustomerController::class, 'updateComplaintStatus'])->name('crm-interactions.update-status');
     });
 
     Route::middleware('role:admin,management')->group(function () {
@@ -85,6 +88,13 @@ Route::middleware('auth')->group(function () {
 
     // Riwayat Aktivitas
     Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
+
+    // Laporan
+    Route::middleware('role:admin,management')->group(function () {
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/export/excel', [ReportController::class, 'exportExcel'])->name('reports.export.excel');
+        Route::get('/reports/export/pdf', [ReportController::class, 'exportPdf'])->name('reports.export.pdf');
+    });
 
     // Pengaturan
     Route::get('/settings', [SettingController::class, 'index'])

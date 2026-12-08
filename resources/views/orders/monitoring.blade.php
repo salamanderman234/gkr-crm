@@ -92,7 +92,12 @@
                     <tbody>
                         @forelse($orders as $index => $ord)
                             @php
-                                $isOverdue = $ord->overall_status === 'dalam_proses' && $ord->target_date && $ord->target_date->lt(now()->startOfDay());
+                                $slaDays = (int) \App\Models\SystemSetting::getValue('sla_reminder_days', '2');
+                                $today = now()->startOfDay();
+                                $targetDay = $ord->target_date?->copy()->startOfDay();
+                                $diffDays = $targetDay ? (int) $today->diffInDays($targetDay, false) : null;
+                                $isOverdue = $ord->overall_status === 'dalam_proses' && $diffDays !== null && $diffDays < 0;
+                                $isApproaching = $ord->overall_status === 'dalam_proses' && $diffDays !== null && $diffDays >= 0 && $diffDays <= $slaDays;
                             @endphp
                             <tr class="odd:bg-white even:bg-slate-50/40 hover:bg-emerald-50/30">
                                 <td class="px-3 py-2.5 sm:px-4 sm:py-3 text-center text-slate-500 tabular-nums whitespace-nowrap border-b border-r border-slate-200 {{ $loop->last ? 'border-b-0' : '' }}">{{ $orders->firstItem() + $index }}</td>
@@ -111,9 +116,18 @@
                                     <div class="text-xs text-slate-500 mt-0.5">{{ $ord->progressSummary() }}</div>
                                 </td>
                                 <td class="px-3 py-2.5 sm:px-4 sm:py-3 whitespace-nowrap border-b border-r border-slate-200 {{ $loop->last ? 'border-b-0' : '' }}">
-                                    <span class="{{ $isOverdue ? 'text-rose-600 font-semibold' : 'text-slate-600' }}">
+                                    <div class="{{ $isOverdue ? 'text-rose-600 font-semibold' : 'text-slate-600' }}">
                                         {{ $ord->target_date?->format('d M Y') ?? '-' }}
-                                    </span>
+                                    </div>
+                                    @if($isOverdue)
+                                        <span class="inline-flex mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                                            Terlambat {{ abs($diffDays) }} hari
+                                        </span>
+                                    @elseif($isApproaching)
+                                        <span class="inline-flex mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                                            {{ $diffDays === 0 ? 'Jatuh Tempo Hari Ini' : 'H-' . $diffDays }}
+                                        </span>
+                                    @endif
                                 </td>
                                 <td class="px-3 py-2.5 sm:px-4 sm:py-3 whitespace-nowrap border-b border-r border-slate-200 {{ $loop->last ? 'border-b-0' : '' }}">
                                     <span class="inline-flex px-2.5 py-0.5 rounded text-xs font-semibold {{ $ord->overall_status === 'selesai' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : ($ord->overall_status === 'dibatalkan' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-sky-50 text-sky-700 border border-sky-200') }}">

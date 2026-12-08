@@ -102,6 +102,8 @@ class DatabaseSeeder extends Seeder {
             'invoice_prefix' => 'INV',
             'default_tax_percent' => '11',
             'reminder_days_before' => '3',
+            'sla_reminder_enabled' => '1',
+            'sla_reminder_days' => '2',
         ];
         foreach ($settings as $key => $value) {
             SystemSetting::updateOrCreate(['key' => $key], ['value' => $value, 'updated_by' => $adminUser->id]);
@@ -143,7 +145,7 @@ class DatabaseSeeder extends Seeder {
                 'email' => 'nadia@nusabotanical.id',
                 'address' => 'Jl. Sunset Road No. 45, Kuta, Badung, Bali',
                 'notes' => 'Klien prioritas maklon skincare organik, selalu minta kemasan kaca frosted.',
-                'segment' => 'VIP',
+                'segment' => 'VIP / Prioritas',
                 'preferences' => 'Bebas paraben & sulfat, aroma essential oil alami (lavender, serai, cendana).',
                 'created_by' => $adminUser->id,
             ]);
@@ -155,7 +157,7 @@ class DatabaseSeeder extends Seeder {
                 'email' => 'procurement@svararesort.com',
                 'address' => 'Jl. Raya Ubud No. 102, Ubud, Gianyar, Bali',
                 'notes' => 'Repeat order amenities sabun hotel setiap kuartal.',
-                'segment' => 'Repeat Buyer',
+                'segment' => 'Maklon Reguler',
                 'preferences' => 'Sabun batang cold-process 50gr dengan emboss logo Svara.',
                 'created_by' => $adminUser->id,
             ]);
@@ -167,7 +169,7 @@ class DatabaseSeeder extends Seeder {
                 'email' => 'clarissa@kalawellness.id',
                 'address' => 'Jl. Kemang Raya No. 18, Jakarta Selatan',
                 'notes' => 'Kolaborasi produk wellness edisi terbatas.',
-                'segment' => 'Maklon Partner',
+                'segment' => 'OEM / Brand Besar',
                 'preferences' => 'Sertifikasi halal & BPOM siap daftar.',
                 'created_by' => $adminUser->id,
             ]);
@@ -480,7 +482,7 @@ class DatabaseSeeder extends Seeder {
                 [
                     'customer_id' => $cust2->id,
                     'order_id' => $order2->id,
-                    'interaction_type' => 'whatsapp_outreach',
+                    'interaction_type' => 'follow_up',
                     'channel' => 'whatsapp',
                     'summary' => 'Mengirimkan Invoice ' . $invoice->invoice_number . ' dan jadwal pengiriman ke Ubud.',
                     'complaint_status' => null,

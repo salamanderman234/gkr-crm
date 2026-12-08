@@ -4,12 +4,13 @@
     <meta charset="UTF-8">
     <title>{{ $invoice->invoice_number }}</title>
     <style>
-        body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #1e293b; margin: 0; padding: 0; }
-        .header { background-color: #064e3b; color: #ffffff; padding: 20px 24px; }
+        @page { size: A4 portrait; margin: 12mm; }
+        body { font-family: Arial, Helvetica, sans-serif; font-size: 11px; color: #1e293b; margin: 0; padding: 0; }
+        .header { background-color: #064e3b; color: #ffffff; padding: 18px 20px; }
         .header table { width: 100%; border-collapse: collapse; }
-        .company-name { font-size: 18px; font-weight: bold; }
-        .inv-title { font-size: 22px; font-weight: bold; text-align: right; }
-        .content { padding: 20px 24px; }
+        .company-name { font-size: 17px; font-weight: bold; }
+        .inv-title { font-size: 20px; font-weight: bold; text-align: right; }
+        .content { padding: 18px 4px; }
         .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
         .meta-table td { vertical-align: top; }
         .items-table { width: 100%; border-collapse: collapse; margin-top: 10px; }

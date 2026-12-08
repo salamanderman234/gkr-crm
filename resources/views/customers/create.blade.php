@@ -50,6 +50,24 @@
                           class="w-full rounded-lg border border-slate-300 px-3.5 py-2 focus:border-emerald-700 focus:outline-none">{{ old('address') }}</textarea>
             </div>
 
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="segment" class="block text-xs font-semibold text-slate-700 mb-1">Segmen Pelanggan (Differentiate)</label>
+                    <select id="segment" name="segment"
+                            class="w-full rounded-lg border border-slate-300 px-3.5 py-2 bg-white focus:border-emerald-700 focus:outline-none">
+                        <option value="">-- Pilih Segmen (opsional) --</option>
+                        @foreach(['Maklon Reguler', 'OEM / Brand Besar', 'UMKM / Reseller', 'VIP / Prioritas', 'Prospek Baru'] as $seg)
+                            <option value="{{ $seg }}" {{ old('segment') === $seg ? 'selected' : '' }}>{{ $seg }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="preferences" class="block text-xs font-semibold text-slate-700 mb-1">Preferensi &amp; Kebutuhan Khusus (Customize)</label>
+                    <input id="preferences" type="text" name="preferences" value="{{ old('preferences') }}" placeholder="Contoh: Bebas paraben, kemasan botol kaca 30ml (opsional)"
+                           class="w-full rounded-lg border border-slate-300 px-3.5 py-2 focus:border-emerald-700 focus:outline-none">
+                </div>
+            </div>
+
             <div>
                 <label for="notes" class="block text-xs font-semibold text-slate-700 mb-1">Catatan Pelanggan</label>
                 <textarea id="notes" name="notes" rows="2" placeholder="Tambahkan catatan khusus terkait pelayanan pelanggan (opsional)"

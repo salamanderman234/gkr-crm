@@ -17,6 +17,8 @@ class StoreCustomerRequest extends FormRequest {
             'email' => ['nullable', 'email', 'max:150'],
             'address' => ['nullable', 'string'],
             'notes' => ['nullable', 'string'],
+            'segment' => ['nullable', 'string', 'max:60'],
+            'preferences' => ['nullable', 'string'],
         ];
     }
 }
